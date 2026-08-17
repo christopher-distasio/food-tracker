@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>Food & Nutrition Tracker</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1f3a3d">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Food Log">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#eef1f0;color:#1c2426;padding:.7rem;max-width:860px;margin:0 auto;padding-bottom:4.5rem}
+.card{background:#fff;border-radius:10px;padding:1rem;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-bottom:.8rem}
+h1{font-size:1.25rem}
+.sub{color:#6b7a7d;font-size:.8rem;margin-top:.15rem}
+h3{font-size:.75rem;text-transform:uppercase;letter-spacing:.6px;color:#5a6b6e;margin-bottom:.7rem}
+.tabs{display:flex;gap:.4rem;margin-bottom:.8rem}
+.tab{flex:1;padding:.6rem;text-align:center;background:#dfe5e4;border-radius:7px;font-size:.85rem;font-weight:600;cursor:pointer;border:none;font-family:inherit;color:#4a5a5d}
+.tab.on{background:#1f3a3d;color:#fff}
+.datebar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.8rem}
+.datebar .lbl{font-weight:700;font-size:.95rem;text-align:center;flex:1}
+.datebar .lbl small{display:block;font-weight:400;color:#6b7a7d;font-size:.72rem;margin-top:.1rem}
+.nav{background:#dfe5e4;border:none;border-radius:6px;padding:.45rem .7rem;font-size:.95rem;cursor:pointer;color:#31474a;font-family:inherit}
+.nav:disabled{opacity:.3;cursor:default}
+.today-btn{background:#1f3a3d;color:#fff;font-size:.72rem;padding:.4rem .6rem}
+/* nutrient totals */
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+.tot .n{background:#f4f7f6;border-radius:7px;padding:.55rem .5rem;text-align:center}
+.tot .n .k{font-size:.62rem;text-transform:uppercase;letter-spacing:.4px;color:#6b7a7d;font-weight:700}
+.tot .n .v{font-size:1.05rem;font-weight:700;margin-top:.1rem}
+.tot .n.cal{grid-column:span 3;background:#1f3a3d;color:#fff}
+.tot .n.cal .k{color:#a8c4c2}
+.tot .n.cal .v{font-size:1.6rem}
+.bar{height:7px;background:#3b5457;border-radius:4px;overflow:hidden;margin-top:.4rem}
+.bar i{display:block;height:100%;background:#63c98a;transition:width .25s}
+.bar i.over{background:#e8825a}
+.goal{font-size:.7rem;color:#a8c4c2;margin-top:.3rem}
+/* search + list */
+.search{width:100%;padding:.7rem .8rem;border:1px solid #d3dbda;border-radius:8px;font-size:.95rem;font-family:inherit;margin-bottom:.6rem}
+.chips{display:flex;gap:.35rem;overflow-x:auto;padding-bottom:.5rem;margin-bottom:.6rem;-webkit-overflow-scrolling:touch}
+.chip{white-space:nowrap;background:#dfe5e4;border:none;border-radius:20px;padding:.35rem .75rem;font-size:.75rem;cursor:pointer;font-family:inherit;color:#4a5a5d;font-weight:600}
+.chip.on{background:#1f3a3d;color:#fff}
+.flist{max-height:22rem;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.f{display:flex;align-items:center;gap:.6rem;padding:.55rem .6rem;border-radius:7px;cursor:pointer;border-bottom:1px solid #f0f3f2}
+.f:hover{background:#f4f7f6}
+.f .nm{flex:1;font-size:.84rem;line-height:1.35}
+.f .nm b{display:block;font-weight:600}
+.f .nm em{font-style:normal;color:#7d8c8f;font-size:.72rem}
+.f .cal{font-weight:700;font-size:.9rem;color:#1f3a3d;white-space:nowrap}
+.f .add{background:#1f3a3d;color:#fff;border:none;border-radius:6px;width:30px;height:30px;font-size:1.1rem;cursor:pointer;flex-shrink:0;line-height:1}
+.empty{text-align:center;color:#8b999c;font-size:.85rem;padding:1.5rem 0}
+/* logged rows */
+.row{display:flex;align-items:center;gap:.55rem;padding:.55rem .1rem;border-bottom:1px solid #f0f3f2}
+.row .nm{flex:1;font-size:.84rem;line-height:1.35}
+.row .nm em{font-style:normal;display:block;color:#7d8c8f;font-size:.72rem}
+.qty{display:flex;align-items:center;gap:.3rem;flex-shrink:0}
+.qty button{width:27px;height:27px;border:none;border-radius:6px;background:#dfe5e4;font-size:1rem;cursor:pointer;color:#31474a;line-height:1;font-family:inherit}
+.qty button:hover{background:#c9d4d3}
+.qty .q{min-width:22px;text-align:center;font-weight:700;font-size:.9rem}
+.row .sub2{font-weight:700;font-size:.85rem;min-width:52px;text-align:right;color:#1f3a3d}
+/* week grid */
+.wgrid{display:flex;flex-direction:column;gap:.4rem}
+.wday{display:flex;align-items:center;gap:.6rem;padding:.6rem .7rem;background:#f4f7f6;border-radius:8px;cursor:pointer;border:2px solid transparent}
+.wday.today{border-color:#1f3a3d}
+.wday.sel{background:#e3ecea}
+.wday .d{min-width:56px}
+.wday .d b{display:block;font-size:.82rem}
+.wday .d em{font-style:normal;font-size:.68rem;color:#7d8c8f}
+.wday .mini{flex:1;font-size:.68rem;color:#6b7a7d;line-height:1.5}
+.wday .c{font-weight:700;font-size:1rem;white-space:nowrap}
+.wday .c small{display:block;font-weight:400;font-size:.63rem;color:#7d8c8f;text-align:right}
+.wsum{background:#1f3a3d;color:#fff;border-radius:8px;padding:.8rem;margin-top:.7rem}
+.wsum .hd{font-size:.68rem;text-transform:uppercase;letter-spacing:.5px;color:#a8c4c2;margin-bottom:.5rem;font-weight:700}
+.wsum .g{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;text-align:center}
+.wsum .g div b{display:block;font-size:.95rem}
+.wsum .g div em{font-style:normal;font-size:.62rem;color:#a8c4c2;text-transform:uppercase}
+/* goals editor */
+.goals{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem}
+.goals label{display:flex;flex-direction:column;font-size:.65rem;color:#6b7a7d;font-weight:700;text-align:center;gap:.2rem}
+.goals input{width:100%;padding:.4rem .2rem;border:1px solid #d3dbda;border-radius:5px;text-align:center;font-size:.82rem;font-family:inherit}
+.hide{display:none}
+.addbtn{width:100%;padding:.6rem;margin-top:.6rem;border:1.5px dashed #b9c6c4;background:#fbfdfc;border-radius:8px;font-size:.82rem;font-weight:600;color:#3d5457;cursor:pointer;font-family:inherit}
+.addbtn:hover{background:#f2f7f5;border-color:#1f3a3d}
+.cform{background:#f4f7f6;border-radius:9px;padding:.85rem;margin-top:.6rem}
+.cform .ft{font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:#5a6b6e;font-weight:700;margin-bottom:.6rem}
+.cform .req{display:grid;grid-template-columns:1fr 90px;gap:.45rem;margin-bottom:.55rem}
+.cform .opt{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin-bottom:.6rem}
+.cform label{display:flex;flex-direction:column;font-size:.62rem;color:#6b7a7d;font-weight:700;text-transform:uppercase;gap:.22rem}
+.cform input{width:100%;padding:.5rem .55rem;border:1px solid #d3dbda;border-radius:6px;font-size:.88rem;font-family:inherit}
+.cform input:focus{outline:2px solid #1f3a3d;outline-offset:-1px}
+.cform .hint{font-size:.68rem;color:#7d8c8f;margin-bottom:.6rem;line-height:1.4}
+.cform .acts{display:flex;gap:.45rem}
+.cform .acts button{flex:1;padding:.55rem;border:none;border-radius:6px;font-size:.82rem;font-weight:600;font-family:inherit;cursor:pointer}
+.cform .save{background:#1f3a3d;color:#fff}
+.cform .cancel{background:#dfe5e4;color:#41585b}
+.cform .del{background:#f2ddd4;color:#a8552f;flex:0 0 auto;padding:.55rem .8rem}
+.mine{background:none;border:none;font-size:.9rem;cursor:pointer;padding:.15rem .3rem;color:#8b999c;flex-shrink:0}
+.mine:hover{color:#1f3a3d}
+.goal .ed{background:none;border:none;color:#a8c4c2;text-decoration:underline;font-size:.7rem;cursor:pointer;font-family:inherit;padding:0 0 0 .35rem}
+.goal .ed:hover{color:#fff}
+.gedit{display:flex;align-items:center;justify-content:center;gap:.35rem;margin-top:.45rem;flex-wrap:wrap}
+.gedit input{width:88px;padding:.35rem .4rem;border:none;border-radius:5px;font-size:.9rem;font-family:inherit;text-align:center;font-weight:700;color:#1f3a3d}
+.gedit button{border:none;border-radius:5px;padding:.36rem .6rem;font-size:.75rem;font-weight:600;font-family:inherit;cursor:pointer}
+.gedit .ok{background:#63c98a;color:#0f2b1c}
+.gedit .no{background:#3b5457;color:#cfe0de}
+.gedit .lbl2{flex-basis:100%;font-size:.66rem;color:#a8c4c2;text-align:center;margin-top:.2rem}
+.dbtn{display:block;width:100%;padding:.6rem;margin-bottom:.45rem;border:none;border-radius:7px;font-size:.82rem;font-weight:600;font-family:inherit;cursor:pointer;background:#dfe5e4;color:#31474a;text-align:center}
+.dbtn:hover{background:#c9d4d3}
+.dbtn.primary{background:#1f3a3d;color:#fff}
+.dbtn.danger{background:#f2ddd4;color:#a8552f}
+.dnote{font-size:.7rem;color:#7d8c8f;line-height:1.5;margin:.5rem 0 .8rem}
+.dstat{background:#f4f7f6;border-radius:7px;padding:.6rem .7rem;font-size:.75rem;color:#4a5a5d;line-height:1.6;margin-bottom:.7rem}
+.dstat b{color:#1f3a3d}
+.tagme{display:inline-block;background:#e3ecea;color:#2e4b4e;font-size:.6rem;font-weight:700;padding:.08rem .3rem;border-radius:3px;margin-left:.3rem;vertical-align:middle}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #dfe5e4;padding:.5rem .7rem calc(.5rem + env(safe-area-inset-bottom));display:flex;gap:.5rem;justify-content:center;max-width:860px;margin:0 auto}
+.foot button{flex:1;max-width:200px;padding:.6rem;border:none;border-radius:7px;font-size:.85rem;font-weight:600;font-family:inherit;cursor:pointer;background:#dfe5e4;color:#31474a}
+.foot button.on{background:#1f3a3d;color:#fff}
+.link{background:none;border:none;color:#7d8c8f;font-size:.72rem;text-decoration:underline;cursor:pointer;font-family:inherit;padding:.3rem}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Food &amp; Nutrition Tracker</h1>
+  <div class="sub" id="hdrSub"></div>
+</div>
+
+<!-- ============ DAY VIEW ============ -->
+<div id="dayView">
+  <div class="card">
+    <div class="datebar">
+      <button class="nav" onclick="shiftDay(-1)">&#8249;</button>
+      <div class="lbl" id="dayLbl"></div>
+      <button class="nav" onclick="shiftDay(1)" id="dayNext">&#8250;</button>
+    </div>
+    <div class="tot" id="dayTot"></div>
+    <div style="text-align:center;margin-top:.5rem"><button class="nav today-btn" onclick="goToday()">Jump to today</button></div>
+  </div>
+
+  <div class="card">
+    <h3>Add food or drink</h3>
+    <input class="search" id="q" placeholder="Search foods…" oninput="renderList()">
+    <div class="chips" id="chips"></div>
+    <div class="flist" id="flist"></div>
+    <button class="addbtn" id="openAdd" onclick="openForm(null)">+ Add a food that isn't on the list</button>
+    <div id="cform" class="hide"></div>
+  </div>
+
+  <div class="card">
+    <h3>Logged <span id="dayCount" style="color:#7d8c8f"></span></h3>
+    <div id="dayLog"></div>
+  </div>
+</div>
+
+<!-- ============ WEEK VIEW ============ -->
+<div id="weekView" class="hide">
+  <div class="card">
+    <div class="datebar">
+      <button class="nav" onclick="shiftWeek(-1)">&#8249;</button>
+      <div class="lbl" id="weekLbl"></div>
+      <button class="nav" onclick="shiftWeek(1)" id="weekNext">&#8250;</button>
+    </div>
+    <div class="wgrid" id="wgrid"></div>
+    <div class="wsum" id="wsum"></div>
+    <div style="text-align:center;margin-top:.5rem"><button class="nav today-btn" onclick="goThisWeek()">Jump to this week</button></div>
+  </div>
+
+  <div class="card">
+    <h3>Daily calorie goals</h3>
+    <div class="goals" id="goalsBox"></div>
+    <div class="sub" style="margin-top:.5rem">Weekly total: <b id="goalWeek"></b> cal
+      <button class="link" style="margin-left:.4rem" onclick="resetGoals()">reset to default</button></div>
+  </div>
+
+  <div class="card">
+    <h3>Backup &amp; data</h3>
+    <div class="dstat" id="dstat"></div>
+    <div class="dnote">The backup file holds everything &mdash; your custom foods, every logged day, and your goals. Save it somewhere safe, and use it to move to a new phone or restore after clearing your browser.</div>
+    <button class="dbtn primary" onclick="exportJSON()">Download full backup (.json)</button>
+    <button class="dbtn" onclick="document.getElementById('importFile').click()">Restore from a backup file</button>
+    <input type="file" id="importFile" accept="application/json,.json" class="hide" onchange="importJSON(this)">
+    <button class="dbtn" onclick="exportCSV()">Export logs as spreadsheet (.csv)</button>
+    <button class="dbtn danger" onclick="wipe()">Erase everything</button>
+  </div>
+</div>
+
+<div class="foot">
+  <button id="tabDay" class="on" onclick="setView('day')">Day</button>
+  <button id="tabWeek" onclick="setView('week')">Week</button>
+</div>
+
+<script>
+const FOODS = [[1,"Great Value turkey slice (1 slice)","Everyday Staples",30.0,4.0,0.5,1.0,0.5,150.0],[2,"Sara Lee Delightful bread (2 slices)","Everyday Staples",90.0,6.0,18.0,1.0,2.0,200.0],[3,"Kroger light ranch (50-cal serving)","Everyday Staples",50.0,0.0,2.0,4.5,1.0,205.0],[4,"GV Light Greek yogurt, single cup (blueberry / peach / strawberry / vanilla)","Everyday Staples",80.0,13.0,8.0,0.0,6.0,45.0],[5,"Fiber One Oats & Chocolate chewy bar (1)","Everyday Staples",150.0,2.0,29.0,4.0,9.0,90.0],[6,"Boneless skinless chicken thigh (1)","Everyday Staples",110.0,17.0,0.0,4.5,0.0,75.0],[7,"Shredded cheddar cheese (1/4 cup)","Everyday Staples",110.0,7.0,1.0,9.0,0.0,180.0],[8,"Shredded mozzarella cheese (1/4 cup)","Everyday Staples",80.0,6.0,2.0,6.0,1.0,180.0],[9,"Yellow mustard (2 tbsp)","Condiments & Sauces",10.0,0.6,1.0,0.6,0.0,340.0],[10,"Ketchup (1 tbsp)","Condiments & Sauces",20.0,0.0,5.0,0.0,4.0,160.0],[11,"Light mayo (2 tbsp)","Condiments & Sauces",70.0,0.0,2.0,7.0,1.0,190.0],[12,"Light sour cream (4 tbsp)","Condiments & Sauces",100.0,2.0,4.0,8.0,3.0,60.0],[13,"Squeeze margarine (1 tbsp)","Condiments & Sauces",70.0,0.0,0.0,8.0,0.0,95.0],[14,"DaVinci Gourmet sugar-free caramel syrup (6 tbsp)","Condiments & Sauces",0.0,0.0,0.0,0.0,0.0,30.0],[15,"Honey barbecue sauce, standard (2 tbsp)","Condiments & Sauces",70.0,0.0,17.0,0.0,12.0,140.0],[16,"Marinara sauce, standard (1/3 cup)","Condiments & Sauces",40.0,1.3,7.0,0.7,4.0,230.0],[17,"Yogurt ranch dressing (4 tbsp)","Condiments & Sauces",120.0,4.0,4.0,10.0,4.0,480.0],[18,"Sugar-free Reese's cup (1)","Snacks & Sweets",33.0,0.7,4.0,2.8,0.0,15.0],[19,"Cinnamon graham cracker (1 full sheet)","Snacks & Sweets",65.0,1.0,11.0,1.5,4.0,75.0],[20,"Orville Redenbacher mini popcorn bag","Snacks & Sweets",100.0,3.0,20.0,2.0,0.0,230.0],[21,"Nutter Butter Double Nutty cookie (1)","Snacks & Sweets",65.0,1.0,8.0,3.0,4.0,45.0],[22,"Unshelled (in-shell) peanuts, 2 cups (~3 oz kernels)","Snacks & Sweets",480.0,21.0,14.0,41.0,3.0,5.0],[23,"Wasa rye cracker (1)","Snacks & Sweets",30.0,0.5,6.5,0.0,0.0,35.0],[24,"Saltine crackers, regular (5)","Snacks & Sweets",70.0,1.0,12.0,1.5,0.0,135.0],[25,"Saltine crackers, unsalted tops (5)","Snacks & Sweets",70.0,1.0,13.0,1.5,0.0,60.0],[26,"Ritz crackers (5)","Snacks & Sweets",80.0,1.0,10.0,4.5,1.0,130.0],[27,"Fritos original corn chips (1/2 serving, ~16 chips)","Snacks & Sweets",80.0,1.0,8.0,5.0,0.0,80.0],[28,"Fritos lightly salted/reduced sodium corn chips (1/2 serving, ~16 chips)","Snacks & Sweets",80.0,1.0,8.0,5.0,0.0,40.0],[29,"Banana, medium","Fruit",105.0,1.3,27.0,0.4,14.0,1.0],[30,"Envy apple, medium","Fruit",100.0,0.5,26.0,0.3,20.0,0.0],[31,"Breyers CarbSmart vanilla (2/3 cup)","Frozen Desserts",100.0,2.0,4.0,6.0,4.0,40.0],[32,"Breyers S'mores (2/3 cup)","Frozen Desserts",170.0,3.0,28.0,5.0,19.0,80.0],[33,"Kroger artisan vanilla light ice cream (2/3 cup)","Frozen Desserts",140.0,3.0,20.0,5.0,14.0,65.0],[34,"Outshine Creamy Coconut bar (1)","Frozen Desserts",100.0,3.0,17.0,2.5,13.0,40.0],[35,"Outshine Blueberry Lemonade bar (1)","Frozen Desserts",50.0,0.0,12.0,0.0,10.0,10.0],[36,"Iced coffee, 1 serving (unsweetened almond milk + whole milk)","Beverages",60.0,3.0,4.0,4.0,3.0,200.0],[37,"Java Monster Mean Bean, small can (11 oz)","Beverages",160.0,6.0,27.0,3.5,26.0,330.0],[38,"Turkey/cheddar/mayo sandwich (white bread, 3 oz turkey, 1 cheddar slice, 2 tbsp mayo)","Sandwiches",560.0,28.0,34.0,28.0,5.0,1100.0],[39,"Turkey sandwich, low-cal build (Sara Lee bread, 3 oz turkey, 80-cal cheddar, 50-cal light mayo)","Sandwiches",310.0,28.0,28.0,12.0,4.0,900.0],[40,"Chicken thigh sandwich, low-cal build (same build)","Sandwiches",330.0,30.0,28.0,13.0,3.0,575.0],[41,"2x turkey sandwiches (low-cal)","Sandwiches",620.0,56.0,56.0,24.0,8.0,1800.0],[42,"2x chicken thigh sandwiches (low-cal)","Sandwiches",660.0,60.0,56.0,26.0,6.0,1150.0],[43,"Taco Bell Bean Burrito, extra onions + extra red sauce","Fast Food",370.0,13.0,55.0,10.0,3.0,1170.0],[44,"Wendy's 6-pc chicken nuggets","Fast Food",250.0,14.0,13.0,17.0,0.0,540.0],[45,"Wendy's Double Stack","Fast Food",380.0,23.0,25.0,23.0,5.0,760.0],[46,"Wendy's ranch packet (full)","Fast Food",170.0,1.0,2.0,18.0,1.0,250.0],[47,"Taco Bell 3 Cheese Chicken Flatbread Melt","Fast Food",330.0,20.0,28.0,15.0,4.0,750.0],[48,"Double cheddar cheese brat (1 link)","Home Meals",220.0,10.0,3.0,19.0,1.0,640.0],[49,"Keto hot dog bun (1)","Home Meals",90.0,8.0,12.0,2.5,0.0,160.0],[50,"Kroger cheese stuffed slice, wrapped (1)","Home Meals",60.0,4.0,2.0,4.0,1.0,200.0],[51,"Bag of frozen vegetables, full 12 oz bag","Home Meals",120.0,8.0,45.0,1.0,12.0,150.0],[52,"Russet potato, medium","Home Meals",160.0,4.5,37.0,0.2,1.3,10.0],[53,"Russet potato, large","Home Meals",290.0,8.0,64.0,0.3,2.3,17.0],[54,"Dinner: bone-in skin chicken thigh + 3 gold potatoes + 1 tbsp butter + 3 tbsp light sour cream","Home Meals",640.0,32.0,55.0,33.0,4.0,350.0],[55,"AMC pretzel (3/4) + cheese sauce (2/3 container)","Home Meals",1050.0,25.0,160.0,30.0,12.0,3250.0],[56,"AMC large popcorn + 5 quick squirts of butter","Home Meals",1150.0,15.0,100.0,75.0,1.0,1900.0],[57,"Frozen stuffed-crust pepperoni pizza, whole (baked w/ extra 1 cup mozzarella)","Home Meals",2070.0,99.0,183.0,109.0,26.0,4520.0],[58,"Stephenson's Green Rice (1/10 of recipe, ~1 cup)","Recipes",240.0,6.0,18.0,16.0,3.0,880.0],[59,"Easy Gnocchi Tomato Soup (1 bowl serving, no parmesan/protein powder)","Recipes",560.0,23.0,110.0,5.0,20.0,1300.0],[60,"Original Hummus (1/2 cup serving)","Recipes",260.0,10.0,15.0,19.0,2.0,360.0],[61,"DiStasio Family Meatballs (4 meatballs, ~93 cal each, no optional cheese)","Recipes",370.0,22.0,9.0,26.0,1.0,960.0],[62,"Mom's Beef Stroganoff w/ egg noodles (1/8 of batch, ~1.5 cups)","Recipes",590.0,27.0,48.0,31.0,3.0,875.0],[63,"Cast Iron Skillet Breakfast (half of all components: 3 eggs, 3 bacon strips, half hash browns)","Recipes",590.0,29.0,24.0,42.0,1.0,905.0],[64,"Oven Breakfast (half of all components: 3 eggs, 3 bacon strips, half hash browns)","Recipes",515.0,29.0,24.0,33.0,1.0,905.0],[65,"Vegetable Barley Soup, main batch (3.5-cup serving)","Recipes",490.0,13.0,92.0,10.0,12.0,2065.0],[66,"Vegetable Barley Soup, slow-cooker alternate (1.75-cup serving)","Recipes",165.0,4.5,35.0,0.7,8.5,505.0],[67,"Easy Slow Cooker Chili, double batch (1/14 of batch, ~1.5-2 cups)","Recipes",450.0,33.0,32.0,20.0,9.0,965.0],[68,"Mac & Cheese - Original (3-cup serving)","Recipes",680.0,48.5,70.0,23.0,3.0,583.0],[69,"Mac & Cheese - Low-Calorie version (4.1-cup serving)","Recipes",680.0,51.6,70.5,21.0,6.3,611.0],[70,"Mac & Cheese - Satiety version (4.2-cup serving)","Recipes",680.0,58.9,65.1,20.0,5.3,581.0],[71,"Mac & Cheese - Satiety + Low-Cal version (4.6-cup serving)","Recipes",680.0,63.7,60.6,20.0,6.6,597.0],[72,"8x Satiety-Optimized Lower-Sodium Mac (1/8 batch, 5-5.5 cups)","Recipes",775.0,70.0,78.0,20.0,7.0,1025.0],[73,"Low-Sodium High-Satiety Meatloaf, oatmeal version (2 slices = 1/3 of loaf)","Recipes",780.0,72.0,28.0,57.0,4.0,150.0],[74,"Fruit Cheesecake Fluff, basic (1/4 batch, ~13 oz)","Recipes",198.0,24.0,24.0,0.0,12.8,391.0],[75,"Refried bean dip: rice + cauliflower base w/ toppings (per 1.5-cup serving)","Bean Dip",605.0,17.0,85.0,18.0,9.0,1306.0],[76,"Refried bean dip: pure cauliflower base w/ toppings (per 1.5-cup serving)","Bean Dip",510.0,16.0,66.0,18.0,9.0,1324.0],[77,"Refried bean dip: no-salt beans + low-sodium salsa version (per 1.5-cup serving)","Bean Dip",557.5,16.5,66.0,18.0,7.0,800.0]].map(a=>({id:a[0],name:a[1],cat:a[2],cal:a[3],protein:a[4],carbs:a[5],fat:a[6],sugar:a[7],sodium:a[8]}));
+const BASE_CATS = [...new Set(FOODS.map(f=>f.cat))];
+const MYCAT = 'My Foods';
+function ALLF(){return FOODS.concat(S.custom);}                 // master list + user additions
+function findF(id){return ALLF().find(x=>x.id==id);}
+function cats(){return S.custom.length ? [MYCAT,...BASE_CATS] : BASE_CATS;}
+function nextId(){return S.custom.reduce((m,f)=>Math.max(m,f.id),1000)+1;}
+const NUTS = [['protein','Protein','g'],['carbs','Carbs','g'],['fat','Fat','g'],['sugar','Sugar','g'],['sodium','Sodium','mg']];
+const KEY = 'foodlog-v1';
+const DAY = 86400000;
+const DEFAULT_GOALS = [2800,2400,2400,2400,2400,2800,2000]; // Sun..Sat
+
+let S = {log:{}, goals:[...DEFAULT_GOALS], custom:[]};
+let editId = null;   // id of custom food being edited, null = adding new
+let goalOpen = false; // inline calorie-goal editor on the Day view
+let cur = iso(new Date());        // selected day  YYYY-MM-DD
+let wkStart = sunday(new Date()); // selected week start (Date)
+let filter = 'all';
+
+/* ---------- date helpers ---------- */
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function parse(s){const p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function sunday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return x;}
+function fmt(d,o){return d.toLocaleDateString('en-US',o);}
+const TODAY = iso(new Date());
+
+/* ---------- storage ---------- */
+function load(){try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);S.log=p.log||{};S.goals=p.goals||[...DEFAULT_GOALS];S.custom=p.custom||[];}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert('Could not save — storage may be full or blocked.');}}
+
+/* ---------- log ops: {date: {foodId: qty}} ---------- */
+function add(id){
+  if(!S.log[cur]) S.log[cur]={};
+  S.log[cur][id]=(S.log[cur][id]||0)+1;
+  save(); render();
+}
+function bump(id,n){
+  if(!S.log[cur]) return;
+  const q=(S.log[cur][id]||0)+n;
+  if(q<=0) delete S.log[cur][id]; else S.log[cur][id]=q;
+  if(!Object.keys(S.log[cur]).length) delete S.log[cur];
+  save(); render();
+}
+function totals(date){
+  const t={cal:0,protein:0,carbs:0,fat:0,sugar:0,sodium:0}, e=S.log[date];
+  if(e) for(const id in e){
+    const f=findF(id); if(!f) continue;
+    for(const k in t) t[k]+=f[k]*e[id];
+  }
+  return t;
+}
+function weekDays(){const a=[];for(let i=0;i<7;i++){const d=new Date(wkStart);d.setDate(d.getDate()+i);a.push(d);}return a;}
+const r0=n=>Math.round(n), r1=n=>Math.round(n*10)/10;
+
+/* ---------- render: day ---------- */
+function renderDay(){
+  const d=parse(cur), t=totals(cur), goal=S.goals[d.getDay()]||2400;
+  document.getElementById('dayLbl').innerHTML =
+    fmt(d,{weekday:'long'})+'<small>'+fmt(d,{month:'long',day:'numeric',year:'numeric'})+(cur===TODAY?' &middot; today':'')+'</small>';
+  document.getElementById('dayNext').disabled = cur>=TODAY;
+
+  const pct=Math.min(100,t.cal/goal*100), over=t.cal>goal;
+  document.getElementById('dayTot').innerHTML =
+    '<div class="n cal"><div class="k">Calories</div><div class="v">'+r0(t.cal)+'</div>'+
+      '<div class="bar"><i class="'+(over?'over':'')+'" style="width:'+pct+'%"></i></div>'+
+      '<div class="goal">'+(over?r0(t.cal-goal)+' over':r0(goal-t.cal)+' left')+' &middot; goal '+goal+
+        '<button class="ed" onclick="openGoal()">change</button></div>'+
+      (goalOpen?
+        '<div class="gedit"><input id="gInput" type="number" min="0" step="50" inputmode="numeric" value="'+goal+'">'+
+        '<button class="ok" onclick="saveGoal()">Save</button>'+
+        '<button class="no" onclick="closeGoal()">Cancel</button>'+
+        '<div class="lbl2">Applies to every '+fmt(d,{weekday:'long'})+'</div></div>':'')+
+      '</div>'+
+    NUTS.map(n=>'<div class="n"><div class="k">'+n[1]+'</div><div class="v">'+r1(t[n[0]])+'<span style="font-size:.7rem">'+n[2]+'</span></div></div>').join('');
+
+  const e=S.log[cur]||{}, ids=Object.keys(e);
+  document.getElementById('dayCount').textContent = ids.length?'('+ids.reduce((s,i)=>s+e[i],0)+' items)':'';
+  document.getElementById('dayLog').innerHTML = ids.length
+    ? ids.map(id=>{const f=findF(id);if(!f)return'';const q=e[id];
+        return '<div class="row"><div class="nm"><span>'+f.name+'</span><em>'+f.cal+' cal each &middot; '+f.cat+'</em></div>'+
+          '<div class="qty"><button onclick="bump('+id+',-1)">&minus;</button><span class="q">'+q+'</span>'+
+          '<button onclick="bump('+id+',1)">+</button></div>'+
+          '<div class="sub2">'+r0(f.cal*q)+'</div></div>';}).join('')
+    : '<div class="empty">Nothing logged yet. Add something above.</div>';
+}
+
+/* ---------- render: food picker ---------- */
+function renderChips(){
+  document.getElementById('chips').innerHTML =
+    ['all',...cats()].map(c=>'<button class="chip'+(filter===c?' on':'')+'" onclick="setFilter(\''+c.replace(/'/g,"\\'")+'\')">'+(c==='all'?'All':c)+'</button>').join('');
+}
+function setFilter(c){filter=c;renderChips();renderList();}
+function renderList(){
+  const q=(document.getElementById('q').value||'').toLowerCase().trim();
+  let list=ALLF().filter(f=>(filter==='all'||f.cat===filter)&&(!q||f.name.toLowerCase().includes(q)));
+  document.getElementById('flist').innerHTML = list.length
+    ? list.map(f=>{const mine=f.id>1000;
+        return '<div class="f" onclick="add('+f.id+')"><div class="nm"><b>'+esc(f.name)+(mine?'<span class="tagme">MINE</span>':'')+'</b>'+
+        '<em>P '+f.protein+'g &middot; C '+f.carbs+'g &middot; F '+f.fat+'g &middot; Sug '+f.sugar+'g &middot; Na '+r0(f.sodium)+'mg</em></div>'+
+        '<div class="cal">'+f.cal+'</div>'+
+        (mine?'<button class="mine" title="Edit" onclick="event.stopPropagation();openForm('+f.id+')">&#9998;</button>':'')+
+        '<button class="add" onclick="event.stopPropagation();add('+f.id+')">+</button></div>';}).join('')
+    : '<div class="empty">No matches.</div>';
+}
+
+/* ---------- render: week ---------- */
+function renderWeek(){
+  const days=weekDays(), end=days[6];
+  document.getElementById('weekLbl').innerHTML =
+    fmt(wkStart,{month:'short',day:'numeric'})+' &ndash; '+fmt(end,{month:'short',day:'numeric',year:'numeric'})+
+    '<small>Week of '+fmt(wkStart,{weekday:'long'})+(iso(wkStart)===iso(sunday(new Date()))?' &middot; this week':'')+'</small>';
+  document.getElementById('weekNext').disabled = iso(wkStart)>=iso(sunday(new Date()));
+
+  const wk={cal:0,protein:0,carbs:0,fat:0,sugar:0,sodium:0}; let goalSum=0, logged=0;
+  document.getElementById('wgrid').innerHTML = days.map(d=>{
+    const k=iso(d), t=totals(k), g=S.goals[d.getDay()]||2400; goalSum+=g;
+    for(const n in wk) wk[n]+=t[n];
+    if(t.cal>0) logged++;
+    const has=t.cal>0;
+    return '<div class="wday'+(k===TODAY?' today':'')+(k===cur?' sel':'')+'" onclick="pickDay(\''+k+'\')">'+
+      '<div class="d"><b>'+fmt(d,{weekday:'short'})+'</b><em>'+fmt(d,{month:'numeric',day:'numeric'})+'</em></div>'+
+      '<div class="mini">'+(has?'P '+r0(t.protein)+'g &middot; C '+r0(t.carbs)+'g &middot; F '+r0(t.fat)+'g<br>Sug '+r0(t.sugar)+'g &middot; Na '+r0(t.sodium)+'mg':'<span style="opacity:.5">no entries</span>')+'</div>'+
+      '<div class="c">'+(has?r0(t.cal):'&mdash;')+'<small>goal '+g+'</small></div></div>';
+  }).join('');
+
+  document.getElementById('wsum').innerHTML =
+    '<div class="hd">Week total &middot; '+logged+' of 7 days logged</div>'+
+    '<div class="g"><div><b>'+r0(wk.cal)+'</b><em>cal of '+goalSum+'</em></div>'+
+    NUTS.map(n=>'<div><b>'+r0(wk[n[0]])+n[2]+'</b><em>'+n[1]+'</em></div>').join('')+'</div>';
+
+  document.getElementById('goalsBox').innerHTML =
+    ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d,i)=>
+      '<label>'+d+'<input type="number" min="0" step="50" value="'+S.goals[i]+'" onchange="setGoal('+i+',this.value)"></label>').join('');
+  document.getElementById('goalWeek').textContent = S.goals.reduce((a,b)=>a+(+b||0),0).toLocaleString();
+}
+function setGoal(i,v){S.goals[i]=+v||0;save();render();}
+
+function openGoal(){
+  goalOpen = true; renderDay();
+  const el = document.getElementById('gInput');
+  if(el){
+    el.focus(); el.select();
+    el.addEventListener('keydown', e=>{
+      if(e.key==='Enter') saveGoal();
+      if(e.key==='Escape') closeGoal();
+    });
+  }
+}
+function closeGoal(){ goalOpen=false; renderDay(); }
+function saveGoal(){
+  const el = document.getElementById('gInput');
+  const n = parseInt(el.value,10);
+  if(isNaN(n) || n < 0){ alert('Enter a calorie number.'); el.focus(); return; }
+  S.goals[parse(cur).getDay()] = n;
+  goalOpen = false; save(); render();
+}
+function resetGoals(){
+  if(!confirm('Reset all seven daily goals to 2800 / 2400 / 2400 / 2400 / 2400 / 2800 / 2000?')) return;
+  S.goals=[...DEFAULT_GOALS]; save(); render();
+}
+function pickDay(k){cur=k;goalOpen=false;setView('day');}
+
+/* ---------- navigation ---------- */
+function shiftDay(n){const d=parse(cur);d.setDate(d.getDate()+n);const k=iso(d);if(k>TODAY)return;cur=k;wkStart=sunday(d);goalOpen=false;render();}
+function goToday(){cur=TODAY;wkStart=sunday(new Date());goalOpen=false;render();}
+function shiftWeek(n){const d=new Date(wkStart);d.setDate(d.getDate()+n*7);if(iso(d)>iso(sunday(new Date())))return;wkStart=d;render();}
+function goThisWeek(){wkStart=sunday(new Date());render();}
+function setView(v){
+  document.getElementById('dayView').classList.toggle('hide',v!=='day');
+  document.getElementById('weekView').classList.toggle('hide',v==='day');
+  document.getElementById('tabDay').classList.toggle('on',v==='day');
+  document.getElementById('tabWeek').classList.toggle('on',v!=='day');
+  window.scrollTo(0,0); render();
+}
+function render(){
+  document.getElementById('hdrSub').innerHTML =
+    ALLF().length+' items'+(S.custom.length?' ('+S.custom.length+' yours)':'')+
+    ' &middot; calories, protein, carbs, fat, sugar, sodium';
+  renderDay();renderList();renderWeek();
+  const days = Object.keys(S.log);
+  const entries = days.reduce((s,d)=>s+Object.values(S.log[d]).reduce((a,b)=>a+b,0),0);
+  const first = days.length ? days.sort()[0] : null;
+  document.getElementById('dstat').innerHTML =
+    'Stored on this device: <b>'+days.length+'</b> logged day'+(days.length===1?'':'s')+
+    ', <b>'+entries+'</b> item entr'+(entries===1?'y':'ies')+
+    ', <b>'+S.custom.length+'</b> custom food'+(S.custom.length===1?'':'s')+'.'+
+    (first ? '<br>Earliest entry: <b>'+fmt(parse(first),{month:'long',day:'numeric',year:'numeric'})+'</b>' : '');
+}
+
+/* ---------- custom foods ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function openForm(id){
+  editId = id;
+  const f = id ? S.custom.find(x=>x.id===id) : null;
+  const v = k => f ? f[k] : '';
+  document.getElementById('openAdd').classList.add('hide');
+  const box = document.getElementById('cform');
+  box.classList.remove('hide');
+  box.innerHTML =
+    '<div class="cform"><div class="ft">'+(f?'Edit my food':'Add a food')+'</div>'+
+    '<div class="req">'+
+      '<label>Name<input id="cf_name" type="text" value="'+(f?esc(f.name):'')+'" placeholder="e.g. Chobani flip, 1 cup"></label>'+
+      '<label>Calories<input id="cf_cal" type="number" min="0" step="1" inputmode="numeric" value="'+v('cal')+'" placeholder="0"></label>'+
+    '</div>'+
+    '<div class="hint">Name and calories are all you need. Fill in whatever else you know &mdash; anything left blank counts as zero.</div>'+
+    '<div class="opt">'+
+      '<label>Prot g<input id="cf_protein" type="number" min="0" step="0.1" inputmode="decimal" value="'+v('protein')+'"></label>'+
+      '<label>Carb g<input id="cf_carbs" type="number" min="0" step="0.1" inputmode="decimal" value="'+v('carbs')+'"></label>'+
+      '<label>Fat g<input id="cf_fat" type="number" min="0" step="0.1" inputmode="decimal" value="'+v('fat')+'"></label>'+
+      '<label>Sugar g<input id="cf_sugar" type="number" min="0" step="0.1" inputmode="decimal" value="'+v('sugar')+'"></label>'+
+      '<label>Sodium mg<input id="cf_sodium" type="number" min="0" step="1" inputmode="numeric" value="'+v('sodium')+'"></label>'+
+    '</div>'+
+    '<div class="acts">'+
+      (f?'<button class="del" onclick="delCustom('+f.id+')">Delete</button>':'')+
+      '<button class="cancel" onclick="closeForm()">Cancel</button>'+
+      '<button class="save" onclick="saveCustom()">'+(f?'Save changes':'Add to list')+'</button>'+
+    '</div></div>';
+  document.getElementById('cf_name').focus();
+  document.getElementById('cf_cal').addEventListener('keydown',e=>{if(e.key==='Enter')saveCustom();});
+  document.getElementById('cf_name').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('cf_cal').focus();});
+}
+function closeForm(){
+  editId=null;
+  document.getElementById('cform').classList.add('hide');
+  document.getElementById('cform').innerHTML='';
+  document.getElementById('openAdd').classList.remove('hide');
+}
+function saveCustom(){
+  const g = k => { const el=document.getElementById('cf_'+k); const n=parseFloat(el.value); return isNaN(n)||n<0 ? 0 : n; };
+  const name = document.getElementById('cf_name').value.trim();
+  if(!name){ alert('Give it a name first.'); document.getElementById('cf_name').focus(); return; }
+  const cal = g('cal');
+  const rec = {name, cat:MYCAT, cal, protein:g('protein'), carbs:g('carbs'), fat:g('fat'), sugar:g('sugar'), sodium:g('sodium')};
+  if(editId){
+    const i = S.custom.findIndex(x=>x.id===editId);
+    if(i>-1) S.custom[i] = Object.assign({}, S.custom[i], rec);
+  } else {
+    rec.id = nextId();
+    S.custom.push(rec);
+  }
+  save(); closeForm(); renderChips(); render();
+}
+function delCustom(id){
+  const used = Object.keys(S.log).filter(d=>S.log[d][id]);
+  const msg = used.length
+    ? 'This food appears in '+used.length+' logged day'+(used.length>1?'s':'')+'. Deleting it removes those entries too. Continue?'
+    : 'Delete this food from your list?';
+  if(!confirm(msg)) return;
+  S.custom = S.custom.filter(x=>x.id!==id);
+  used.forEach(d=>{ delete S.log[d][id]; if(!Object.keys(S.log[d]).length) delete S.log[d]; });
+  if(filter===MYCAT && !S.custom.length) filter='all';
+  save(); closeForm(); renderChips(); render();
+}
+
+/* ---------- data ---------- */
+function exportCSV(){
+  const rows=[['Date','Item','Category','Qty','Calories','Protein_g','Carbs_g','Fat_g','Sugar_g','Sodium_mg']];
+  Object.keys(S.log).sort().forEach(d=>{
+    const e=S.log[d];
+    Object.keys(e).forEach(id=>{
+      const f=findF(id); if(!f) return; const q=e[id];
+      rows.push([d,'"'+f.name.replace(/"/g,'""')+'"',f.cat,q,r1(f.cal*q),r1(f.protein*q),r1(f.carbs*q),r1(f.fat*q),r1(f.sugar*q),r1(f.sodium*q)]);
+    });
+  });
+  const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='food-log-'+TODAY+'.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function exportJSON(){
+  const payload = {
+    app: 'food-nutrition-tracker',
+    version: 1,
+    exported: new Date().toISOString(),
+    custom: S.custom,
+    log: S.log,
+    goals: S.goals
+  };
+  const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'food-tracker-backup-' + TODAY + '.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function importJSON(input){
+  const file = input.files && input.files[0];
+  input.value = '';                                  // allow re-picking the same file
+  if(!file) return;
+  const rd = new FileReader();
+  rd.onerror = ()=>alert('Could not read that file.');
+  rd.onload = () => {
+    let p;
+    try{ p = JSON.parse(rd.result); }
+    catch(e){ alert('That file is not valid JSON.'); return; }
+    if(!p || typeof p!=='object' || (!p.log && !p.custom)){
+      alert('That does not look like a tracker backup.'); return;
+    }
+    const inDays = p.log ? Object.keys(p.log).length : 0;
+    const inFoods = Array.isArray(p.custom) ? p.custom.length : 0;
+    const hereDays = Object.keys(S.log).length;
+    const msg = 'Backup contains ' + inDays + ' logged day' + (inDays===1?'':'s') +
+                ' and ' + inFoods + ' custom food' + (inFoods===1?'':'s') + '.\n\n' +
+                'MERGE keeps what you have now and adds anything missing.\n' +
+                'REPLACE discards your current ' + hereDays + ' logged day' + (hereDays===1?'':'s') + '.\n\n' +
+                'OK to MERGE, Cancel to choose Replace.';
+    const merge = confirm(msg);
+    if(!merge && !confirm('Replace everything currently in the app? This cannot be undone.')) return;
+
+    if(!merge){                                       // ---- replace ----
+      S.custom = Array.isArray(p.custom) ? p.custom : [];
+      S.log = p.log || {};
+      S.goals = Array.isArray(p.goals) && p.goals.length===7 ? p.goals : [...DEFAULT_GOALS];
+    } else {                                          // ---- merge ----
+      const remap = {};                               // incoming custom id -> id used here
+      (Array.isArray(p.custom)?p.custom:[]).forEach(f=>{
+        if(!f || !f.name) return;
+        const twin = S.custom.find(x =>
+          x.name.trim().toLowerCase() === String(f.name).trim().toLowerCase() && x.cal === f.cal);
+        if(twin){ remap[f.id] = twin.id; return; }     // already have it
+        const id = nextId();
+        remap[f.id] = id;
+        S.custom.push({id, name:String(f.name), cat:MYCAT,
+          cal:+f.cal||0, protein:+f.protein||0, carbs:+f.carbs||0,
+          fat:+f.fat||0, sugar:+f.sugar||0, sodium:+f.sodium||0});
+      });
+      Object.keys(p.log||{}).forEach(date=>{
+        if(!S.log[date]) S.log[date] = {};
+        const src = p.log[date];
+        Object.keys(src).forEach(oldId=>{
+          const id = (+oldId > 1000 && remap[oldId]) ? remap[oldId] : +oldId;
+          if(!findF(id)) return;                      // skip entries we cannot resolve
+          S.log[date][id] = Math.max(S.log[date][id]||0, src[oldId]);
+        });
+        if(!Object.keys(S.log[date]).length) delete S.log[date];
+      });
+    }
+    save(); renderChips(); render();
+    alert(merge ? 'Backup merged in.' : 'Restored from backup.');
+  };
+  rd.readAsText(file);
+}
+
+function wipe(){if(confirm('Erase every logged day? This cannot be undone.')){localStorage.removeItem(KEY);location.reload();}}
+
+/* ---------- boot ---------- */
+load(); renderChips(); render();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').then(reg=>{
+      reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;
+        nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)nw.postMessage('SKIP_WAITING');});});
+    }).catch(()=>{});
+    let done=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(done)return;done=true;location.reload();});
+  });
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&iso(new Date())!==TODAY) location.reload();
+});
+</script>
+</body>
+</html>
